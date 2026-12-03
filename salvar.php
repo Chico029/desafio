@@ -13,6 +13,11 @@ if ($nome === '' || $categoria === '') {
     redirecionar('cadastrar.php');
 }
 
+if ($preco < 1 || $quantidade < 1) {
+    mensagem('erro', 'Preço ou quantidade inválidos.');
+    redirecionar('cadastrar.php');
+}
+
 try {
     $comando = $pdo->prepare(
         'INSERT INTO produtos (nome, categoria, preco, quantidade) VALUES (:nome, :categoria, :preco, :quantidade)'

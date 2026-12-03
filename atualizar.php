@@ -14,6 +14,11 @@ if (!$id || $id < 1 || $nome === '' || $categoria === '') {
     redirecionar('index.php');
 }
 
+if ($preco < 1 || $quantidade < 1) {
+    mensagem('erro', 'Preço ou quantidade inválidos.');
+    redirecionar('index.php');
+}
+
 try {
     $comando = $pdo->prepare(
         'UPDATE produtos SET nome = :nome, categoria = :categoria, preco = :preco, quantidade = :quantidade WHERE id = :id'
