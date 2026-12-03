@@ -16,11 +16,12 @@ if (!$id || $id < 1 || $nome === '' || $categoria === '') {
 
 try {
     $comando = $pdo->prepare(
-        'UPDATE produtos SET nome = :nome, categoria = :categoria, quantidade = :quantidade WHERE id = :id'
+        'UPDATE produtos SET nome = :nome, categoria = :categoria, preco = :preco, quantidade = :quantidade WHERE id = :id'
     );
     $comando->execute([
         ':nome' => $nome,
         ':categoria' => $categoria,
+        ':preco' => $preco,
         ':quantidade' => $quantidade,
         ':id' => $id,
     ]);
