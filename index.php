@@ -2,7 +2,17 @@
 require __DIR__ . '/funcoes.php';
 require __DIR__ . '/conexao.php';
 
-$consulta = $pdo->query('SELECT id, nome, categoria, preco, quantidade FROM produtos ORDER BY id DESC');
+$buscar = $_GET['buscar'];
+
+if ($buscar != '') {
+    $consulta = $pdo->prepare('SELECT * FROM produtos WHERE nome LIKE :nome OR categoria LIKE :categoria');
+    $consulta->bindValue(':nome', "%$buscar%");
+    $consulta->bindValue(':categoria', "%$buscar%");
+    $consulta->execute();
+} else {
+    $consulta = $pdo->query('SELECT id, nome, categoria, preco, quantidade FROM produtos ORDER BY id DESC');
+}
+
 $produtos = $consulta->fetchAll();
 
 $totalProdutos = count($produtos);
@@ -15,6 +25,12 @@ foreach ($produtos as $produto) {
 $tituloPagina = 'Produtos';
 require __DIR__ . '/includes/header.php';
 ?>
+
+<head>
+    <script type="module" src="https://unpkg.com/ionicons@8.0.13/dist/ionicons/ionicons.esm.js"></script>
+    <script nomodule src="https://unpkg.com/ionicons@8.0.13/dist/ionicons/ionicons.js"></script>
+</head>
+
 <section class="cabecalho-pagina">
     <div>
         <p class="sobretitulo">PAINEL ADMINISTRATIVO</p>
@@ -48,6 +64,13 @@ require __DIR__ . '/includes/header.php';
             <h2>Produtos cadastrados</h2>
             <p>Consulte e gerencie os itens do estoque.</p>
         </div>
+
+        <form action="index.php" method="get">
+            <input type="search" name="buscar" id="buscar" placeholder="Buscar produto...">
+            <button class="lupa-buscar"><ion-icon name="search-outline"></ion-icon></button>
+            <button class="lupa-buscar"><ion-icon name="close-outline"></ion-icon></button>
+        </form>
+
         <span class="contador"><?= $totalProdutos ?> registros</span>
     </div>
     <div class="tabela-rolagem">
@@ -63,27 +86,29 @@ require __DIR__ . '/includes/header.php';
                 </tr>
             </thead>
             <tbody>
-            <?php foreach ($produtos as $produto): ?>
-                <tr>
-                    <td class="codigo">#<?= (int) $produto['id'] ?></td>
-                    <td class="nome-produto"><?= e($produto['nome']) ?></td>
-                    <td><span class="tag-categoria"><?= e($produto['categoria']) ?></span></td>
-                    <td><?= moeda($produto['preco']) ?></td>
-                    <td><span class="tag-quantidade"><?= (int) $produto['quantidade'] ?> un.</span></td>
-                    <td>
-                        <div class="acoes">
-                            <a class="botao botao--pequeno botao--secundario" href="editar.php?id=<?= (int) $produto['id'] ?>">Editar</a>
-                            <form method="post" action="excluir.php" onsubmit="return confirm('Deseja realmente excluir este produto?');">
-                                <input type="hidden" name="id" value="<?= (int) $produto['id'] ?>">
-                                <button type="submit" class="botao botao--pequeno botao--perigo">Excluir</button>
-                            </form>
-                        </div>
-                    </td>
-                </tr>
-            <?php endforeach; ?>
-            <?php if (empty($produtos)): ?>
-                <tr><td colspan="6" class="vazio">Nenhum produto cadastrado.</td></tr>
-            <?php endif; ?>
+                <?php foreach ($produtos as $produto): ?>
+                    <tr>
+                        <td class="codigo">#<?= (int) $produto['id'] ?></td>
+                        <td class="nome-produto"><?= e($produto['nome']) ?></td>
+                        <td><span class="tag-categoria"><?= e($produto['categoria']) ?></span></td>
+                        <td><?= moeda($produto['preco']) ?></td>
+                        <td><span class="tag-quantidade"><?= (int) $produto['quantidade'] ?> un.</span></td>
+                        <td>
+                            <div class="acoes">
+                                <a class="botao botao--pequeno botao--secundario" href="editar.php?id=<?= (int) $produto['id'] ?>">Editar</a>
+                                <form method="post" action="excluir.php" onsubmit="return confirm('Deseja realmente excluir este produto?');">
+                                    <input type="hidden" name="id" value="<?= (int) $produto['id'] ?>">
+                                    <button type="submit" class="botao botao--pequeno botao--perigo">Excluir</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
+                <?php if (empty($produtos)): ?>
+                    <tr>
+                        <td colspan="6" class="vazio">Nenhum produto cadastrado.</td>
+                    </tr>
+                <?php endif; ?>
             </tbody>
         </table>
     </div>
