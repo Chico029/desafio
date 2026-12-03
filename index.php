@@ -9,7 +9,7 @@ $totalProdutos = count($produtos);
 $totalUnidades = array_sum(array_column($produtos, 'quantidade'));
 $valorTotalEstoque = 0;
 foreach ($produtos as $produto) {
-    $valorTotalEstoque += (float) $produto['preco'];
+    $valorTotalEstoque += (float) $produto['preco'] * $produto['quantidade'];
 }
 
 $tituloPagina = 'Produtos';
