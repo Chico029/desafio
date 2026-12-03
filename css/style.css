@@ -1,3 +1,4 @@
+
 :root {
     --azul: #2563eb;
     --azul-escuro: #153e91;
@@ -192,7 +193,7 @@ h1 {
     color: var(--azul);
 }
 
-/* RESUMO */
+/* RESUMO DO ESTOQUE */
 
 .resumo {
     display: grid;
@@ -242,7 +243,7 @@ h1 {
     color: #e1ecff;
 }
 
-/* PAINEL */
+/* PAINEL DE REGISTROS */
 
 .painel, .formulario-cartao {
     border: 1px solid var(--borda);
@@ -256,7 +257,7 @@ h1 {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 20px;
+    gap: 18px;
     padding: 24px 27px;
 }
 
@@ -276,64 +277,78 @@ h2 {
     white-space: nowrap;
 }
 
-/* PESQUISA */
+/* FORMULÁRIO DE PESQUISA E FILTROS */
 
 form:has(#buscar) {
     display: flex;
     align-items: center;
+    justify-content: center;
     gap: 9px;
-    width: min(390px, 100%);
+    width: auto;
+    min-width: 0;
     margin: 0;
-    position: relative;
-    left: 15%;
 }
 
-#buscar {
-    flex: 1;
-    min-width: 0;
-    width: 100%;
+#buscar,
+#categoria {
     height: 42px;
-    padding: 0 14px;
     border: 1px solid var(--borda);
     border-radius: 9px;
-    background: #fff;
+    background-color: #fff;
     color: var(--texto);
     outline: none;
     font-size: 13px;
-    transition: border-color .2s ease, box-shadow .2s ease;
+    transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
+}
+
+#buscar {
+    width: 145px;
+    min-width: 110px;
+    padding: 0 13px;
 }
 
 #buscar::placeholder {
     color: #98a4b5;
 }
 
-#buscar:focus {
+#buscar:focus,
+#categoria:focus {
     border-color: var(--azul);
     box-shadow: 0 0 0 3px rgba(37,99,235,.10);
+}
+
+#categoria {
+    width: 190px;
+    min-width: 145px;
+    padding: 0 10px;
+    cursor: pointer;
 }
 
 #buscar::-webkit-search-cancel-button {
     cursor: pointer;
 }
 
+/* BOTÃO PESQUISAR */
+
 .lupa-buscar {
     flex: 0 0 42px;
     width: 42px;
     height: 42px;
-    display: flex;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
     border: 1px solid var(--azul);
-    border-radius: 9px;
+    border-radius: 10px;
     background: var(--azul);
     color: white;
     font-size: 19px;
-    transition: background .2s ease, transform .2s ease;
+    transition: background .2s ease, transform .2s ease, box-shadow .2s ease;
 }
 
 .lupa-buscar:hover {
     background: var(--azul-escuro);
     border-color: var(--azul-escuro);
+    box-shadow: 0 4px 10px rgba(37,99,235,.18);
     transform: translateY(-1px);
 }
 
@@ -341,7 +356,22 @@ form:has(#buscar) {
     font-size: 19px;
 }
 
-/* TABELA DE REGISTROS */
+/* BOTÃO LIMPAR */
+
+form:has(#buscar) .lupa-buscar:last-child {
+    background: #fff2f2;
+    border-color: #f9dada;
+    color: #c94b4b;
+}
+
+form:has(#buscar) .lupa-buscar:last-child:hover {
+    background: #ffe3e3;
+    border-color: #f3bcbc;
+    color: #ad3030;
+    box-shadow: none;
+}
+
+/* TABELA */
 
 .tabela-rolagem {
     overflow-x: auto;
@@ -420,7 +450,7 @@ tr:hover td {
     padding: 36px;
 }
 
-/* FORMULÁRIOS */
+/* FORMULÁRIOS DE CADASTRO */
 
 .formulario-cartao {
     max-width: 730px;
@@ -517,7 +547,7 @@ tr:hover td {
     font-size: 12px;
 }
 
-/* FILTROS */
+/* FILTROS ADICIONAIS */
 
 .filtros {
     display: flex;
@@ -552,6 +582,27 @@ tr:hover td {
 
 /* RESPONSIVIDADE */
 
+@media(max-width: 1000px) {
+    .painel__cabecalho {
+        flex-wrap: wrap;
+    }
+
+    form:has(#buscar) {
+        flex: 1 1 100%;
+        justify-content: flex-start;
+        order: 3;
+    }
+
+    .contador {
+        margin-left: auto;
+    }
+
+    #buscar {
+        flex: 1;
+        width: auto;
+    }
+}
+
 @media(max-width: 850px) {
     .resumo {
         grid-template-columns: 1fr 1fr;
@@ -564,14 +615,6 @@ tr:hover td {
     .cabecalho-pagina {
         align-items: flex-start;
     }
-
-    .painel__cabecalho {
-        flex-wrap: wrap;
-    }
-
-    form:has(#buscar) {
-        flex: 1 1 250px;
-    }
 }
 
 @media(max-width: 580px) {
@@ -579,7 +622,8 @@ tr:hover td {
         width: min(100% - 28px, 1160px);
     }
 
-    .topo__conteudo, .cabecalho-pagina {
+    .topo__conteudo,
+    .cabecalho-pagina {
         flex-direction: column;
         align-items: stretch;
     }
@@ -606,16 +650,33 @@ tr:hover td {
 
     .painel__cabecalho {
         padding: 20px;
-        align-items: stretch;
+        align-items: flex-start;
         flex-direction: column;
     }
 
     form:has(#buscar) {
         width: 100%;
-        flex: auto;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    #buscar {
+        flex: 1 1 100%;
+        width: 100%;
+    }
+
+    #categoria {
+        flex: 1;
+        width: auto;
+        min-width: 0;
+    }
+
+    .lupa-buscar {
+        flex: 0 0 42px;
     }
 
     .contador {
+        margin-left: 0;
         align-self: flex-start;
     }
 

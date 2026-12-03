@@ -2,12 +2,20 @@
 require __DIR__ . '/funcoes.php';
 require __DIR__ . '/conexao.php';
 
-$buscar = $_GET['buscar'];
+$buscar = $_GET['buscar'] ?? '';
+$buscarCategoria = $_GET['categoria'] ?? '';
 
-if ($buscar != '') {
-    $consulta = $pdo->prepare('SELECT * FROM produtos WHERE nome LIKE :nome OR categoria LIKE :categoria');
+if ($buscar !== '') {
+    $consulta = $pdo->prepare('SELECT * FROM produtos WHERE nome LIKE :nome');
     $consulta->bindValue(':nome', "%$buscar%");
-    $consulta->bindValue(':categoria', "%$buscar%");
+    $consulta->execute();
+} else {
+    $consulta = $pdo->query('SELECT id, nome, categoria, preco, quantidade FROM produtos ORDER BY id DESC');
+}
+
+if ($buscarCategoria !== '') {
+    $consulta = $pdo->prepare("SELECT * FROM produtos WHERE categoria = :categoria");
+    $consulta->bindValue(':categoria', $buscarCategoria);
     $consulta->execute();
 } else {
     $consulta = $pdo->query('SELECT id, nome, categoria, preco, quantidade FROM produtos ORDER BY id DESC');
@@ -67,6 +75,12 @@ require __DIR__ . '/includes/header.php';
 
         <form action="index.php" method="get">
             <input type="search" name="buscar" id="buscar" placeholder="Buscar produto...">
+            <select name="categoria" id="categoria">
+                <option value="">Selecione uma categoria</option>
+                <?php foreach (categorias() as $categoria): ?>
+                    <option value="<?= e($categoria) ?>"><?= e($categoria) ?></option>
+                <?php endforeach; ?>
+            </select>
             <button class="lupa-buscar"><ion-icon name="search-outline"></ion-icon></button>
             <button class="lupa-buscar"><ion-icon name="close-outline"></ion-icon></button>
         </form>
@@ -106,7 +120,7 @@ require __DIR__ . '/includes/header.php';
                 <?php endforeach; ?>
                 <?php if (empty($produtos)): ?>
                     <tr>
-                        <td colspan="6" class="vazio">Nenhum produto cadastrado.</td>
+                        <td colspan="10" class="vazio">Não há produto cadastrado com o nome correspondente.</td>
                     </tr>
                 <?php endif; ?>
             </tbody>
