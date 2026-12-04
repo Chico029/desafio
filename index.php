@@ -5,23 +5,21 @@ require __DIR__ . '/conexao.php';
 $buscar = $_GET['buscar'] ?? '';
 $buscarCategoria = $_GET['categoria'] ?? '';
 
-if ($buscar !== '') {
+if ($buscar === '' && $buscarCategoria === '') {
+    $consulta = $pdo->query('SELECT id, nome, categoria, preco, quantidade FROM produtos ORDER BY id DESC');
+} else {
     $consulta = $pdo->prepare('SELECT * FROM produtos WHERE nome LIKE :nome');
     $consulta->bindValue(':nome', "%$buscar%");
     $consulta->execute();
-} else {
-    $consulta = $pdo->query('SELECT id, nome, categoria, preco, quantidade FROM produtos ORDER BY id DESC');
 }
 
 if ($buscarCategoria !== '') {
     $consulta = $pdo->prepare("SELECT * FROM produtos WHERE categoria = :categoria");
     $consulta->bindValue(':categoria', $buscarCategoria);
     $consulta->execute();
-} else {
-    $consulta = $pdo->query('SELECT id, nome, categoria, preco, quantidade FROM produtos ORDER BY id DESC');
-}
+} 
 
-$produtos = $consulta->fetchAll();
+$produtos = $consulta->fetchAll(PDO::FETCH_ASSOC);
 
 $totalProdutos = count($produtos);
 $totalUnidades = array_sum(array_column($produtos, 'quantidade'));
